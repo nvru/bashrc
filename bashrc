@@ -148,14 +148,20 @@ if command -v fd >/dev/null 2>&1; then
 	export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
 fi
 
-if [ -z "$TERM" ]; then
-	for t in xterm-256color xterm vt100; do
-		infocmp "$t" >/dev/null 2>&1 && {
-			export TERM=$t
+if [ -z "${TERM:-}" ] || ! infocmp "$TERM" >/dev/null 2>&1; then
+	for t in xterm-256color xterm screen-256color screen vt100 dumb; do
+		if command -v infocmp >/dev/null 2>&1 &&
+			infocmp "$t" >/dev/null 2>&1; then
+			TERM="$t"
+			export TERM
 			break
-		}
+		fi
 	done
-	[ -z "$TERM" ] && export TERM=xterm
+fi
+
+if [ -z "${TERM:-}" ]; then
+	TERM=dumb
+	export TERM
 fi
 
 # =========================
@@ -176,7 +182,7 @@ light_purple='\[\e[38;5;189m\]'
 # Theme: BASHRC_THEME if set, otherwise guess from the session.
 if [[ -z ${BASHRC_THEME:-} ]]; then
 	case "${XDG_SESSION_DESKTOP:-${XDG_CURRENT_DESKTOP:-}}" in
-	i3 | dwm) BASHRC_THEME=red ;;
+	i3 | dwm) BASHRC_THEME=ash ;;
 	*[Kk][Dd][Ee]*) BASHRC_THEME=dev ;;
 	esac
 fi
@@ -189,14 +195,17 @@ tokyonight)
 	PS1="${blue_soft}\u@\h ${light_green}\w ${light_purple}${prompt_symbol} ${reset}"
 	;;
 default)
-	PS1="${green}\u${reset} in ${blue}\w${reset} ${prompt_symbol} "
+	PS1="${green}\u@\h${reset} ${blue}\w${reset} ${prompt_symbol} "
+	# PS1="${green}\u${reset} in ${blue}\w${reset} ${prompt_symbol} "
 	;;
 root)
 	PS1="\u@\h: ${red}\w ${reset}${prompt_symbol} ${reset}"
 	export LS_COLORS='di=01;31:ln=01;37:so=01;31:pi=31:ex=01;31:bd=31:cd=31:*.tar=31:*.tgz=31:*.zip=31:*.gz=31:*.7z=31:*.jpg=37:*.jpeg=37:*.png=37:*.gif=37:*.mp3=31:*.mp4=31:*.mkv=31:*.pdf=37'
 	;;
 red)
-	PS1='\[\e[0;31m\][\[\e[1;37m\]\u\[\e[0;90m\]@\[\e[1;37m\]\h\[\e[0;31m\]]-\[\e[0;31m\][\[\e[1;37m\]\w\[\e[0;31m\]]\n\[\e[0;31m\]>>>\[\e[0m\] '
+	export VIRTUAL_ENV_DISABLE_PROMPT=1
+	PS1='\[\e[0;31m\]${VIRTUAL_ENV:+[\[\e[1;37m\]${VIRTUAL_ENV##*/}\[\e[0;31m\]]-}[\[\e[1;37m\]\u\[\e[0;90m\]@\[\e[1;37m\]\h\[\e[0;31m\]]-\[\e[0;31m\][\[\e[1;37m\]\w\[\e[0;31m\]]\n\[\e[0;31m\]>>>\[\e[0m\] '
+	# PS1='\[\e[0;31m\][\[\e[1;37m\]\u\[\e[0;90m\]@\[\e[1;37m\]\h\[\e[0;31m\]]-\[\e[0;31m\][\[\e[1;37m\]\w\[\e[0;31m\]]\n\[\e[0;31m\]>>>\[\e[0m\] '
 	export LS_COLORS='di=01;31:ln=01;37:so=01;31:pi=31:ex=01;31:bd=31:cd=31:*.tar=31:*.tgz=31:*.zip=31:*.gz=31:*.7z=31:*.jpg=37:*.jpeg=37:*.png=37:*.gif=37:*.mp3=31:*.mp4=31:*.mkv=31:*.pdf=37'
 	;;
 blackarch_zsh)
